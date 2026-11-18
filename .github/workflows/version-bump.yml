@@ -10,17 +10,27 @@ on:
 jobs:
   bump:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Bump version
         run: |
-          CURRENT=$(cat solidity-auditor/VERSION | tr -d '[:space:]')
-          NEW=$((CURRENT + 1))
-          echo "$NEW" > solidity-auditor/VERSION
-          echo "Version bump: ${CURRENT} -> ${NEW}"
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          version_file = Path("solidity-auditor/VERSION")
+          current = version_file.read_text().strip()
+          if not re.fullmatch(r"[0-9]+(?:\.[0-9]+)*", current):
+              raise SystemExit(f"Invalid version in {version_file}: {current!r}")
+
+          prefix, separator, number = current.rpartition(".")
+          new = f"{prefix}{separator}{int(number) + 1}"
+          version_file.write_text(f"{new}\n")
+          print(f"Version bump: {current} -> {new}")
+          PY
 
       - name: Commit and push
         run: |

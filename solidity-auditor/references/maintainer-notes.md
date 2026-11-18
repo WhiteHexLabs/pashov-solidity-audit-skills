@@ -20,3 +20,7 @@ A real 3-pass scan of 2,228 lines of Solidity across 10 files, 12 agents per pas
 - The READ-ONLY rule stays unconditional. A scan where an agent wrote a Foundry PoC into the audited tree and deleted it afterwards is why. The tree was clean and the run was still wrong.
 - Only a client `stall-death` narrows the queue to 2 slots. A watchdog kill does not.
 - Turn 5 does not compose the report and does not compose the findings index. Both are scripts.
+
+## Versioning
+
+The Version Bump workflow runs when skill files change on `main`. It increments the final numeric component of `VERSION`, so `4` becomes `5` and `4.1` becomes `4.2`. The job uses its `contents: write` permission to push the version commit to `main`.
